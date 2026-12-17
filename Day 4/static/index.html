@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Feedback Intelligence</title>
+<style>
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    font-family: Segoe UI, Arial, sans-serif;
+    background: #f3f5fa;
+    color: #202638;
+}
+header {
+    background: #172554;
+    color: white;
+    padding: 25px 7%;
+}
+header h1 { margin: 0 0 8px; font-size: 27px; }
+header p { margin: 0; color: #cbd5e1; }
+main { max-width: 1050px; margin: 35px auto; padding: 0 20px; }
+.panel {
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px #17255412;
+    margin-bottom: 22px;
+}
+h2 { margin-top: 0; font-size: 19px; }
+textarea {
+    width: 100%;
+    min-height: 130px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    padding: 14px;
+    font: inherit;
+    resize: vertical;
+}
+button {
+    background: #2563eb;
+    color: white;
+    border: 0;
+    padding: 13px 22px;
+    border-radius: 8px;
+    margin-top: 14px;
+    cursor: pointer;
+    font-weight: 600;
+}
+button:disabled { opacity: .6; cursor: wait; }
+.status { margin-left: 12px; color: #64748b; }
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+.metric {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 18px;
+}
+.metric h3 { margin: 0 0 12px; font-size: 15px; }
+.metric p { margin: 5px 0; line-height: 1.5; }
+.sentiment {
+    font-size: 25px;
+    font-weight: 700;
+    color: #2563eb;
+}
+#results { display: none; }
+#error { color: #b91c1c; margin-top: 12px; }
+footer { text-align: center; padding: 25px; color: #64748b; }
+@media(max-width:650px) {
+    .grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header>
+    <h1>AI Customer Feedback Intelligence</h1>
+    <p>Understand customer opinions with Generative AI</p>
+</header>
+
+<main>
+    <section class="panel">
+        <h2>Analyse Customer Feedback</h2>
+        <p>Enter a customer review below.</p>
+        <textarea id="feedback" placeholder="Example: The laptop performance is excellent, but battery life is poor and delivery was delayed."></textarea>
+        <br>
+        <button id="analyseBtn" onclick="analyseFeedback()">Analyse Feedback</button>
+        <span class="status" id="status">API: Checking...</span>
+        <div id="error"></div>
+    </section>
+
+    <section class="panel" id="results">
+        <h2>AI Analysis Results</h2>
+        <div class="metric">
+            <h3>Overall Sentiment</h3>
+            <div class="sentiment" id="sentiment"></div>
+        </div>
+        <br>
+        <div class="grid">
+            <div class="metric">
+                <h3>Positive Points</h3>
+                <div id="positive"></div>
+            </div>
+            <div class="metric">
+                <h3>Negative Points</h3>
+                <div id="negative"></div>
+            </div>
+        </div>
+        <br>
+        <div class="metric">
+            <h3>Suggested Improvement</h3>
+            <p id="improvement"></p>
+        </div>
+    </section>
+</main>
+
+<footer>AI Feedback Intelligence | Powered by FastAPI and Gemini</footer>
+
+<script>
+const API = "http://127.0.0.1:8000";
+
+
+async function checkAPI() {
+    try {
+        const response = await fetch(API + "/");
+        document.getElementById("status").textContent =
+            response.ok ? "API: Connected" : "API: Unavailable";
+    } catch {
+        document.getElementById("status").textContent = "API: Disconnected";
+    }
+}
+
+function showList(elementId, items) {
+    const element = document.getElementById(elementId);
+    element.replaceChildren();
+
+    if (!items || items.length === 0) {
+        element.textContent = "No points identified.";
+        return;
+    }
+
+    const list = document.createElement("ul");
+    items.forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        list.appendChild(li);
+    });
+    element.appendChild(list);
+}
+
+async function analyseFeedback() {
+    const feedback = document.getElementById("feedback").value.trim();
+    const button = document.getElementById("analyseBtn");
+    const error = document.getElementById("error");
+
+    error.textContent = "";
+
+    if (feedback.length < 3) {
+        error.textContent = "Please enter at least 3 characters.";
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Analysing...";
+    document.getElementById("results").style.display = "none";
+
+    try {
+        const response = await fetch(API + "/analyze", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ feedback })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Analysis failed.");
+        }
+
+        document.getElementById("sentiment").textContent = data.sentiment;
+        showList("positive", data.positive_points);
+        showList("negative", data.negative_points);
+        document.getElementById("improvement").textContent =
+            data.suggested_improvement || "No improvement suggested.";
+
+        document.getElementById("results").style.display = "block";
+
+    } catch (err) {
+        error.textContent = err.message;
+    } finally {
+        button.disabled = false;
+        button.textContent = "Analyse Feedback";
+    }
+}
+
+checkAPI();
+</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+- **Customer issue:** UPI payment failed after a recent app update; rent is due tomorrow.
+- **Priority:** High
+- **Recommended next action:** Promptly check the failed transaction’s status and help the customer retry the payment or use an alternative payment method.

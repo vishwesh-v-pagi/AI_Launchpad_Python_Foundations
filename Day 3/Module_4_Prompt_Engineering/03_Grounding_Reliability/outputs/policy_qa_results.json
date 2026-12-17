@@ -1,0 +1,24 @@
+[
+    {
+        "question": "What is the hotel reimbursement limit?",
+        "answer": "Hotel reimbursement is capped at Rs. 4,000 per night.",
+        "supported": true,
+        "evidence": [
+            "Hotel reimbursement is capped at Rs. 4,000 per night."
+        ]
+    },
+    {
+        "question": "How many days do employees have to submit expenses?",
+        "answer": "Employees must submit expense claims within 10 calendar days after the trip.",
+        "supported": true,
+        "evidence": [
+            "Expense claims must be submitted within 10 calendar days after the trip."
+        ]
+    },
+    {
+        "question": "Can employees book international business-class flights?",
+        "answer": "This is not specified in the provided policy.",
+        "supported": false,
+        "evidence": []
+    }
+]
